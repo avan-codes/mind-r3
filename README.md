@@ -58,38 +58,13 @@ enough information, the system says so explicitly instead of hallucinating.
 
 ## Architecture
 
-```text
-┌─────────────────┐      ┌──────────────────────────┐      ┌─────────────────┐
-│   USER QUERY    │─────▶│   QUERY EMBEDDING        │─────▶│   FAISS INDEX   │
-│  (natural lang) │      │   all-MiniLM-L6-v2       │      │  (384-dim, L2)  │
-└─────────────────┘      └──────────────────────────┘      └────────┬────────┘
-                                                                   │
-                                                          ┌────────▼────────┐
-                                                          │   TOP-K +       │
-                                                          │   THRESHOLD     │
-                                                          └────────┬────────┘
-                                                                   │
-                                                          ┌────────▼────────┐
-                                                          │   CONTEXT       │
-                                                          │   ASSEMBLY      │
-                                                          └────────┬────────┘
-                                                                   │
-                                                          ┌────────▼────────┐
-                                                          │   GROUNDING     │
-                                                          │   PROMPT        │
-                                                          └────────┬────────┘
-                                                                   │
-                                                          ┌────────▼────────┐
-                                                          │   NVIDIA LLM    │
-                                                          │  Nemotron-3     │
-                                                          └────────┬────────┘
-                                                                   │
-                                                          ┌────────▼────────┐
-                                                          │  ANSWER +       │
-                                                          │  SOURCES +      │
-                                                          │  CONFIDENCE     │
-                                                          └─────────────────┘
-```
+![mind-r3 RAG architecture](Evaluation/results/architecture_diagram.png)
+
+The diagram above shows the query path: embed the user question with the same
+Sentence Transformer model used for documents, search the persisted FAISS
+`IndexFlatL2` index (Top-K + similarity threshold), assemble the retrieved
+chunks into context, build a grounding prompt, and invoke the NVIDIA Nemotron
+LLM to produce an answer with sources and retrieval confidence.
 
 **Ingestion pipeline**
 ```text
