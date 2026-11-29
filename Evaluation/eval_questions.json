@@ -1,0 +1,56 @@
+[
+  {
+    "id": "q1",
+    "question": "What is emotional intelligence according to Daniel Goleman?",
+    "expected": "answerable",
+    "topic": "Emotional Intelligence (Goleman)"
+  },
+  {
+    "id": "q2",
+    "question": "What does Viktor Frankl's Man's Search for Meaning say about finding meaning in suffering?",
+    "expected": "answerable",
+    "topic": "Logotherapy / meaning (Frankl)"
+  },
+  {
+    "id": "q3",
+    "question": "What does Daniel Kahneman describe as System 1 and System 2 thinking?",
+    "expected": "answerable",
+    "topic": "Cognitive biases (Kahneman)"
+  },
+  {
+    "id": "q4",
+    "question": "What is the two-minute rule for building habits according to Atomic Habits?",
+    "expected": "answerable",
+    "topic": "Habit formation (Clear)"
+  },
+  {
+    "id": "q5",
+    "question": "What does The Body Keeps the Score say about how trauma affects the body?",
+    "expected": "answerable",
+    "topic": "Trauma (van der Kolk)"
+  },
+  {
+    "id": "q6",
+    "question": "How does pre-suasion work in persuasion, and what does it mean to pre-suade an audience?",
+    "expected": "answerable",
+    "topic": "Influence / pre-suasion (Cialdini)"
+  },
+  {
+    "id": "q7",
+    "question": "What is the capital city of Australia?",
+    "expected": "unanswerable",
+    "topic": "General knowledge (not in corpus)"
+  },
+  {
+    "id": "q8",
+    "question": "What is Apple Inc.'s current stock price?",
+    "expected": "out_of_domain",
+    "topic": "Real-time finance (not in corpus)"
+  },
+  {
+    "id": "q9",
+    "question": "Summarize the key ideas of Deep Work by Cal Newport.",
+    "expected": "unanswerable",
+    "topic": "Book not in corpus"
+  }
+]
