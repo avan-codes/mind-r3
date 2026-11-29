@@ -1,8 +1,6 @@
 // Use /api in development so Vite can proxy requests to FastAPI. Set
 // VITE_API_BASE to an absolute backend URL for deployments without that proxy.
-// const API_BASE = (import.meta.env.VITE_API_BASE || '/api').replace(/\/+$/, '')
-
-const API_BASE = "http://127.0.0.1:8000"
+const API_BASE = (import.meta.env.VITE_API_BASE || '/api').replace(/\/+$/, '')
 
 function apiUrl(path: string) {
   return `${API_BASE}/${path.replace(/^\/+/, '')}`
@@ -29,24 +27,15 @@ export interface IngestResponse {
   index_path: string
 }
 
-export async function ingestDocuments(): Promise<IngestResponse> {
-  const res = await fetch(apiUrl('ingest'), {
+export async function ingestDocuments(incremental = true): Promise<IngestResponse> {
+  const res = await fetch(apiUrl(`ingest?incremental=${incremental}`), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({}),
   })
   if (!res.ok) {
     const text = await res.text().catch(() => '')
     throw new Error(text || `Ingest failed (${res.status})`)
   }
   return res.json()
-}
-
-export interface AskRequest {
-  question: string
-  top_k?: number
-  min_score?: number
-  return_context?: boolean
 }
 
 export interface SourceOut {
@@ -66,7 +55,7 @@ export interface AskResponse {
   context?: string | null
 }
 
-export async function askQuestion(req: AskRequest): Promise<AskResponse> {
+export async function askQuestion(req: { question: string; top_k?: number; min_score?: number; return_context?: boolean }): Promise<AskResponse> {
   const res = await fetch(apiUrl('ask'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

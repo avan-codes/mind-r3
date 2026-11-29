@@ -30,6 +30,7 @@ interface ChatState {
   error: string | null
   backendStatus: 'ok' | 'down' | 'unknown'
   indexStatus: { exists: boolean; vectors: number } | null
+  temporary: boolean
 }
 
 type ChatAction =
@@ -40,6 +41,8 @@ type ChatAction =
   | { type: 'NEW_SESSION' }
   | { type: 'LOAD_SESSION'; payload: string }
   | { type: 'DELETE_SESSION'; payload: string }
+  | { type: 'START_TEMPORARY' }
+  | { type: 'END_TEMPORARY' }
   | { type: 'SET_BACKEND'; payload: 'ok' | 'down' | 'unknown' }
   | { type: 'SET_INDEX'; payload: { exists: boolean; vectors: number } | null }
 
@@ -53,6 +56,7 @@ const initialState: ChatState = {
   error: null,
   backendStatus: 'unknown',
   indexStatus: null,
+  temporary: false,
 }
 
 function loadSessions(): Record<string, ChatMessage[]> {
@@ -88,6 +92,11 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
       return { ...state, backendStatus: action.payload }
     case 'SET_INDEX':
       return { ...state, indexStatus: action.payload }
+    case 'START_TEMPORARY':
+      // In-memory-only session: not added to history, not persisted to localStorage.
+      return { ...state, messages: [], currentSessionId: 'temp-' + Date.now(), temporary: true, error: null }
+    case 'END_TEMPORARY':
+      return { ...state, messages: [], currentSessionId: null, temporary: false, error: null }
     case 'NEW_SESSION': {
       const id = newId()
       return {
@@ -96,6 +105,7 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
         messages: [],
         sessions: { ...state.sessions, [id]: [] },
         error: null,
+        temporary: false,
       }
     }
     case 'LOAD_SESSION': {
@@ -104,9 +114,11 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
         currentSessionId: action.payload,
         messages: [...(state.sessions[action.payload] || [])],
         error: null,
+        temporary: false,
       }
     }
     case 'DELETE_SESSION': {
+      if (state.temporary) return state
       const sessions = { ...state.sessions }
       delete sessions[action.payload]
       saveSessions(sessions)
@@ -123,11 +135,11 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
     case 'ADD_MESSAGE': {
       const msg = action.payload
       const sid = state.currentSessionId || newId()
-      const sessions = {
-        ...state.sessions,
-        [sid]: [...(state.sessions[sid] || []), msg],
+      let sessions = state.sessions
+      if (!state.temporary) {
+        sessions = { ...state.sessions, [sid]: [...(state.sessions[sid] || []), msg] }
+        saveSessions(sessions)
       }
-      saveSessions(sessions)
       return {
         ...state,
         currentSessionId: sid,
@@ -140,12 +152,12 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
       const msg = action.payload
       const messages = [...state.messages]
       messages[messages.length - 1] = msg
-      const sid = state.currentSessionId || newId()
-      const sessions = {
-        ...state.sessions,
-        [sid]: [...(state.sessions[sid] || []).slice(0, -1), msg],
+      let sessions = state.sessions
+      if (!state.temporary) {
+        const sid = state.currentSessionId || newId()
+        sessions = { ...state.sessions, [sid]: [...(state.sessions[sid] || []).slice(0, -1), msg] }
+        saveSessions(sessions)
       }
-      saveSessions(sessions)
       return { ...state, messages, sessions, isLoading: false }
     }
     default:
@@ -159,6 +171,8 @@ const ChatContext = createContext<{
   addMessage: (msg: ChatMessage) => void
   replaceLast: (msg: ChatMessage) => void
   newSession: () => void
+  startTemporarySession: () => void
+  endTemporarySession: () => void
   loadSession: (id: string) => void
   deleteSession: (id: string) => void
 } | null>(null)
@@ -186,7 +200,26 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const newSession = useCallback(() => {
+    // ChatGPT-like: only one empty "New chat" session at a time.
+    // If an empty session already exists, load it instead of creating another.
+    const existingEmptyId = Object.entries(state.sessions).find(
+      ([, messages]) => messages.length === 0
+    )?.[0]
+
+    if (existingEmptyId) {
+      dispatch({ type: 'LOAD_SESSION', payload: existingEmptyId })
+      return
+    }
+
     dispatch({ type: 'NEW_SESSION' })
+  }, [state])
+
+  const startTemporarySession = useCallback(() => {
+    dispatch({ type: 'START_TEMPORARY' })
+  }, [])
+
+  const endTemporarySession = useCallback(() => {
+    dispatch({ type: 'END_TEMPORARY' })
   }, [])
 
   const loadSession = useCallback((id: string) => {
@@ -203,6 +236,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     addMessage,
     replaceLast,
     newSession,
+    startTemporarySession,
+    endTemporarySession,
     loadSession,
     deleteSession,
   }

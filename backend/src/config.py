@@ -25,6 +25,8 @@ FAISS_DIR = STORAGE_DIR / "faiss"
 INDEX_PATH = FAISS_DIR / "index.faiss"
 META_PATH = FAISS_DIR / "documents.json"
 ID_MAP_PATH = FAISS_DIR / "id_map.json"
+EMBEDDINGS_PATH = FAISS_DIR / "embeddings.npy"
+SIGNATURE_STATE_PATH = FAISS_DIR / "file_signatures.json"
 
 # Default location of the secrets file the user asked us to read.
 DEFAULT_API_KEYS_FILE = Path.home() / "Desktop" / "API_KEYs"
@@ -80,12 +82,25 @@ class RAGConfig:
     embedding_dimension: int = 384
 
     # --- Chunking ---------------------------------------------------------
-    chunk_size: int = 1000
-    chunk_overlap: int = 200
+    chunk_size: int = 2000
+    chunk_overlap: int = 400
 
     # --- Retrieval --------------------------------------------------------
     top_k: int = 5
     min_score: float = 0.0
+
+    # --- Incremental / delta indexing -------------------------------------
+    incremental_ingest: bool = True
+    """When True, ingest only (re)embeds new/changed files and adds them to
+    the existing index instead of rebuilding from scratch."""
+
+    # --- OCR / transcription ----------------------------------------------
+    ocr_enabled: bool = True
+    """Attempt OCR on scanned PDFs and images when tesseract is available."""
+    ocr_languages: str = "eng"
+    """Tesseract language(s) passed to image_to_string (e.g. 'eng' or 'eng+hin')."""
+    audio_transcription_enabled: bool = True
+    """Attempt transcription of audio files when SpeechRecognition is available."""
 
     def __post_init__(self) -> None:
         if self.nvidia_api_key is None:
