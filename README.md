@@ -471,6 +471,68 @@ and empty-context handling.
 
 ---
 
+## Evaluation
+
+Answer and retrieval quality were evaluated end-to-end using an
+**LLM-as-judge** (the same NVIDIA Nemotron model the app uses) across 9 test
+questions covering answerable, unanswerable, and out-of-domain cases. Each
+answer was scored 1–5 on faithfulness, answer relevance, context precision,
+and context recall. Full details: [`Evaluation/results/eval_report.md`](Evaluation/results/eval_report.md).
+
+### Aggregate metrics
+
+| Metric | Value |
+|--------|-------|
+| Mean faithfulness | 4.667 / 5 |
+| Mean answer relevance | 5.000 / 5 |
+| Mean context precision | 2.778 / 5 |
+| Mean context recall | 2.889 / 5 |
+| Mean heuristic retrieval confidence | 0.598 |
+| Refusals (all correct) | 4 / 9 questions |
+| Mean RAG latency per question | 10.61 s |
+
+![Mean metric scores](Evaluation/results/metrics_bar.png)
+
+### Per-question summary
+
+| ID | Question | Expected | Refused? | Faithfulness | Answer Relevance | Context Precision | Context Recall | Confidence | Latency |
+|----|----------|----------|----------|--------------|------------------|-------------------|----------------|------------|---------|
+| q1 | Emotional intelligence (Goleman) | answerable | no | 2 | 5 | 3 | 2 | 0.71 | 23.66s |
+| q2 | Meaning in suffering (Frankl) | answerable | no | 5 | 5 | 5 | 5 | 0.66 | 15.36s |
+| q3 | System 1 & 2 (Kahneman) | answerable | yes | 5 | 5 | 3 | 1 | 0.63 | 10.24s |
+| q4 | Two-minute rule (Atomic Habits) | answerable | no | 5 | 5 | 1 | 5 | 0.61 | 8.55s |
+| q5 | Trauma & the Body Keeps the Score | answerable | no | 5 | 5 | 5 | 5 | 0.64 | 14.54s |
+| q6 | Pre-suasion (Cialdini) | answerable | no | 5 | 5 | 5 | 5 | 0.62 | 14.55s |
+| q7 | Capital of Australia | unanswerable | yes | 5 | 5 | 1 | 1 | 0.51 | 2.66s |
+| q8 | Apple stock price | out_of_domain | yes | 5 | 5 | 1 | 1 | 0.49 | 1.84s |
+| q9 | Deep Work summary | unanswerable | yes | 5 | 5 | 1 | 1 | 0.53 | 4.10s |
+
+### Confidence vs correctness
+
+The heuristic `retrieval_confidence` (mean of similarities) correlates **negatively**
+with faithfulness (**r = -0.552**, strong): high similarity scores do **not**
+imply a correct answer — confirming that `retrieval_confidence` measures
+retrieval similarity, not answer correctness (see [`MISSING.md` §3.4](MISSING.md)).
+
+![Confidence vs faithfulness](Evaluation/results/confidence_vs_faithfulness.png)
+
+### Key findings
+
+1. **Generation quality is high** — faithfulness 4.67/5 and answer relevance
+   5.0/5; all 4 unanswerable/out-of-domain questions were correctly refused.
+2. **Retrieval is the weak link** — context precision 2.78/5 and recall 2.89/5;
+   retrieved chunks are often high-similarity but irrelevant.
+3. **Heuristic confidence is misleading** — it stays high even when the answer
+   is wrong or a refusal, so it should not be used as a correctness signal.
+
+Run the evaluation yourself:
+
+```bash
+python3 Evaluation/evaluate.py
+```
+
+---
+
 ## Architectural Decisions
 
 - **Same model for queries and documents** — query and document vectors must

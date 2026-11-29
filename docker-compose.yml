@@ -1,0 +1,16 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    volumes:
+      # Mount your documents here (PDF/TXT/CSV/HTML/XLSX/JSON)
+      - ./backend/data/documents:/app/backend/data/documents
+      # Persist the FAISS index across container restarts
+      - mindr3-storage:/app/backend/storage
+    restart: unless-stopped
+
+volumes:
+  mindr3-storage:

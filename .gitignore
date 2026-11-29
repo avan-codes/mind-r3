@@ -16,3 +16,6 @@ node_modules/
 backend/data/documents/
 backend/data/psychology_books/
 Evaluation/results/
+# Generated charts are tracked so the README displays them on GitHub.
+!Evaluation/results/metrics_bar.png
+!Evaluation/results/confidence_vs_faithfulness.png
