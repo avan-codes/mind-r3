@@ -15,3 +15,4 @@ dist/
 node_modules/
 backend/data/documents/
 backend/data/psychology_books/
+Evaluation/results/

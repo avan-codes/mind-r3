@@ -277,7 +277,13 @@ def nvidia_chat(
 
     data = resp.json()
     try:
-        return data["choices"][0]["message"]["content"]
+        message = data["choices"][0]["message"]
+        content = message.get("content")
+        # Nemotron reasoning models may return content: null with the text in
+        # reasoning_content; fall back to it so callers always get the answer.
+        if content is None or content == "":
+            content = message.get("reasoning_content") or ""
+        return content
     except (KeyError, IndexError, TypeError) as exc:
         raise RuntimeError(f"Unexpected NVIDIA API response: {data}") from exc
 
