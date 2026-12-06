@@ -2,7 +2,9 @@
 
 **[Demo video](demo/mind-r3-demo_video.mp4)**
 
-![Demo video](demo/mind-r3-demo_video.mp4)
+[![Demo video preview](demo/preview.gif)](demo/mind-r3-demo_video.mp4)
+
+Watch the full demo: [demo/mind-r3-demo_video.mp4](demo/mind-r3-demo_video.mp4)
 
 A complete, modular, production-style Document-Based RAG (Retrieval-Augmented
 Generation) system. Upload/provide documents, persist their embeddings in a local
