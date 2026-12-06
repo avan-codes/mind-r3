@@ -2,6 +2,8 @@
 
 **[Demo video](demo/mind-r3-demo_video.mp4)**
 
+![Demo video](demo/mind-r3-demo_video.mp4)
+
 A complete, modular, production-style Document-Based RAG (Retrieval-Augmented
 Generation) system. Upload/provide documents, persist their embeddings in a local
 FAISS vector database, and ask natural-language questions answered **grounded in
